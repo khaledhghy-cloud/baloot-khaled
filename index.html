@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>بلوت خالد — Baloot Khaled</title>
+  <title>بلوت خالد — مجلس حقيقي</title>
   <style>
     :root {
-      --bg: #071912;
-      --felt: #0f3b2a;
-      --felt-2: #0a291d;
-      --panel: #101815;
-      --panel-2: #182520;
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.22);
-      --text: #f3f6f4;
-      --muted: #9fb0a8;
-      --danger: #e05252;
-      --ok: #2fb373;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: #06140f;
+      --felt: #0e3d2b;
+      --felt-dark: #072218;
+      --panel: #0f1714;
+      --card-bg: #fcfbf7;
+      --gold: #d8b24c;
+      --gold-soft: rgba(216, 178, 76, 0.28);
+      --text: #f5f7f6;
+      --muted: #a6b8b0;
+      --red: #c62828;
+      --ink: #141816;
+      --line: rgba(255, 255, 255, 0.14);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
@@ -26,689 +26,710 @@
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       overflow: hidden;
     }
-    .rotate-notice {
-      display: none; position: fixed; inset: 0; z-index: 999;
-      background: #07120e; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; flex-direction: column; gap: 12px;
-    }
-    @media (orientation: portrait) and (max-width: 900px) {
-      .rotate-notice { display: flex; }
-    }
     .app {
       display: grid;
-      grid-template-columns: 1fr 186px;
+      grid-template-columns: 1fr 164px;
       width: 100vw; height: 100vh;
     }
-    /* Table Area (Left/Main) */
-    .table-wrap {
+    @media (max-width: 720px) and (orientation: portrait) {
+      .app { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+      .rail { flex-direction: row !important; overflow-x: auto !important; overflow-y: hidden !important; border-right: 0 !important; border-top: 1px solid var(--line); padding: 6px !important; }
+      .rail .log, .rail .score-card { min-width: 150px; }
+    }
+    .table {
       position: relative;
-      background: radial-gradient(circle at 50% 45%, var(--felt), var(--felt-2) 72%, #05140e 100%);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 8px 12px; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, var(--felt), var(--felt-dark) 78%, #04110c 100%);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 6px 10px 8px;
+      gap: 4px;
+      overflow: hidden;
     }
-    .top-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 12px; z-index: 5;
+    .hud {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 11px; z-index: 4;
     }
-    .pill {
-      background: rgba(0,0,0,0.38); border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 999px; display: flex; gap: 8px; align-items: center;
+    .badge {
+      background: rgba(0,0,0,0.45); border: 1px solid var(--line);
+      border-radius: 999px; padding: 3px 9px; display: inline-flex; gap: 6px; align-items: center;
     }
-    .pill strong { color: var(--gold); }
-    .seats-row {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      align-items: center; gap: 8px; font-size: 12px;
+    .badge strong { color: var(--gold); }
+    .board {
+      position: relative;
+      display: grid;
+      grid-template-columns: 110px 1fr 110px;
+      grid-template-rows: 62px 1fr 56px;
+      align-items: center; justify-items: center;
+      gap: 4px;
     }
     .seat {
-      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
-      border-radius: 10px; padding: 5px 8px; text-align: center; position: relative;
+      background: rgba(0,0,0,0.42); border: 1px solid var(--line);
+      border-radius: 10px; padding: 4px 8px; text-align: center; min-width: 96px;
+      font-size: 11px;
     }
-    .seat.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-soft); }
-    .seat .tag { font-size: 10px; color: var(--gold); margin-top: 2px; min-height: 14px; }
-    .center-board {
-      position: relative; flex: 1; margin: 6px auto; width: min(560px, 96%);
-      border-radius: 999px; border: 2px solid var(--gold-soft);
-      background: rgba(0,0,0,0.18);
+    .seat.turn { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-soft); }
+    .seat .role { color: var(--gold); font-size: 10px; }
+    .seat .hint { color: #d8e6df; font-size: 10px; min-height: 13px; }
+    .seat-top { grid-column: 2; grid-row: 1; }
+    .seat-left { grid-column: 1; grid-row: 2; }
+    .seat-right { grid-column: 3; grid-row: 2; }
+    .seat-bottom { grid-column: 2; grid-row: 3; }
+
+    .center-ring {
+      grid-column: 2; grid-row: 2;
+      width: min(370px, 96%); min-height: 122px;
+      border-radius: 26px;
+      border: 1.5px solid var(--gold-soft);
+      background: rgba(0,0,0,0.22);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 8px;
+      padding: 6px 10px; gap: 4px; position: relative;
     }
-    .projects-banner {
-      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-      min-height: 22px; margin-bottom: 4px;
+    .projects-row {
+      display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; min-height: 18px;
     }
-    .proj-chip {
-      background: var(--gold); color: #131313; font-weight: 700;
-      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    .proj-pill {
+      background: var(--gold); color: #121212; font-weight: 800; font-size: 10px;
+      padding: 1px 7px; border-radius: 999px;
     }
-    .trick-zone {
-      display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 76px;
+    .trick-slots {
+      display: flex; gap: 7px; align-items: center; justify-content: center; min-height: 82px;
     }
-    .played-card {
-      width: 52px; height: 74px; border-radius: 7px; background: #fff; color: #111;
-      border: 1px solid #cbd5e1; display: flex; flex-direction: column;
-      justify-content: space-between; padding: 4px 5px; font-weight: 700; font-size: 12px;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
-    }
-    .played-card.red, .card.red { color: #c62828; }
-    .played-card .who { font-size: 9px; color: #475569; text-align: center; }
-    .status-line { font-size: 12px; color: #e2ece7; margin-top: 4px; text-align: center; }
+    .slot-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: var(--muted); }
 
-    /* Bidding Overlay */
-    .overlay {
-      position: absolute; inset: 0; background: rgba(4,12,9,0.78);
-      display: none; align-items: center; justify-content: center; z-index: 20;
-      backdrop-filter: blur(2px);
+    /* Real Baloot Card */
+    .bcard {
+      position: relative;
+      width: 64px; height: 92px;
+      background: var(--card-bg); color: var(--ink);
+      border-radius: 8px;
+      border: 1.5px solid #d5d0c3;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.42);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 4px 5px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
     }
-    .overlay.show { display: flex; }
-    .bid-box {
-      background: var(--panel); border: 1px solid var(--gold); border-radius: 14px;
-      padding: 14px 16px; width: min(440px, 92%); text-align: center;
-    }
-    .bid-box h3 { margin: 0 0 6px; font-size: 15px; color: var(--gold); }
-    .bid-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+    .bcard.red { color: var(--red); }
+    .bcard .corner { display: flex; flex-direction: column; align-items: center; line-height: 1; font-weight: 900; font-size: 13px; width: fit-content; }
+    .bcard .corner.bot { align-self: flex-end; transform: rotate(180deg); }
+    .bcard .pip { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; pointer-events: none; }
+    .bcard.playable:hover { transform: translateY(-10px); border-color: var(--gold); }
+    .bcard.disabled { opacity: 0.38; filter: grayscale(0.45); cursor: not-allowed; }
+    .bcard.mini { width: 50px; height: 72px; padding: 3px; cursor: default; }
+    .bcard.mini .pip { font-size: 20px; }
 
-    /* Player Hand */
-    .hand-wrap {
-      display: flex; gap: 6px; justify-content: center; align-items: flex-end;
-      padding-bottom: 2px; min-height: 86px;
+    /* Non-blocking Bid Dock (keeps hand visible) */
+    .bid-dock {
+      display: none;
+      position: absolute; left: 50%; bottom: 106px; transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(12, 20, 17, 0.96);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+      min-width: min(440px, 94%);
     }
-    .card {
-      width: 58px; height: 82px; border-radius: 8px; background: #fff; color: #111;
-      border: 2px solid #e2e8f0; display: flex; flex-direction: column;
-      justify-content: space-between; padding: 5px 6px; font-weight: 800; font-size: 14px;
-      cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease;
-    }
-    .card:hover:not(.locked) { transform: translateY(-6px); border-color: var(--gold); }
-    .card.locked { opacity: 0.36; cursor: not-allowed; filter: grayscale(0.4); }
-    .card .mid { font-size: 20px; text-align: center; line-height: 1; }
+    .bid-dock.show { display: block; }
+    .bid-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px; }
+    .bid-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 
-    /* Right Fixed Control Rail */
+    .hand {
+      display: flex; justify-content: center; align-items: flex-end;
+      gap: 4px; min-height: 98px; padding: 2px 4px; overflow-x: auto;
+    }
+
     .rail {
-      background: var(--panel); border-right: 1px solid var(--border);
-      padding: 10px; display: flex; flex-direction: column; gap: 8px;
-      overflow-y: auto;
+      background: var(--panel); border-right: 1px solid var(--line);
+      padding: 8px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
     }
-    .rail h2 { margin: 0; font-size: 14px; color: var(--gold); display: flex; justify-content: space-between; }
     .score-card {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px; font-size: 12px; display: grid; gap: 4px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+      border-radius: 10px; padding: 7px; font-size: 11px; display: grid; gap: 3px;
     }
     .score-row { display: flex; justify-content: space-between; }
     button {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #1a2822; color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    button.gold { background: var(--gold); color: #111; border-color: var(--gold); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.gold { background: var(--gold); color: #121212; border-color: var(--gold); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     .log {
-      flex: 1; min-height: 70px; background: rgba(0,0,0,0.28); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px; font-size: 11px; color: var(--muted); overflow-y: auto;
+      flex: 1; min-height: 64px; background: rgba(0,0,0,0.35); border: 1px solid var(--line);
+      border-radius: 8px; padding: 6px; font-size: 10px; color: var(--muted); overflow-y: auto;
     }
+
     .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
-      align-items: center; justify-content: center; z-index: 50; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
+      align-items: center; justify-content: center; z-index: 60; padding: 14px;
     }
     .modal.show { display: flex; }
-    .modal-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; width: min(440px, 95%); display: grid; gap: 10px;
+    .modal-box {
+      background: var(--panel); border: 1px solid var(--gold); border-radius: 14px;
+      padding: 14px; width: min(440px, 96%); display: grid; gap: 8px; font-size: 12px;
     }
-    input, select {
-      width: 100%; background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 12px;
+    input {
+      width: 100%; background: #16221d; color: var(--text);
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="rotate-notice">
-    <h3>لف الجوال بالعرض (Landscape)</h3>
-    <p>لعبة بلوت خالد مصممة للعرض الأفقي عشان الطاولة والأوراق تكون واضحة.</p>
-  </div>
-
   <div class="app">
-    <main class="table-wrap">
-      <div class="top-bar">
-        <div class="pill">
-          <span>النوع: <strong id="uiMode">-</strong></span>
-          <span>الحكم: <strong id="uiTrump">-</strong></span>
-          <span>المضاعف: <strong id="uiMult">عادي</strong></span>
+    <section class="table">
+      <div class="hud">
+        <div class="badge">
+          <span>النوع: <strong id="hMode">-</strong></span>
+          <span>الحكم: <strong id="hTrump">-</strong></span>
+          <span>المضاعف: <strong id="hMult">عادي</strong></span>
+          <span>المشتري: <strong id="hBuyer">-</strong></span>
         </div>
-        <div class="pill">
-          <span>المشتري: <strong id="uiBuyer">-</strong></span>
-          <span>الأكلة: <strong id="uiTrickNum">0/8</strong></span>
-        </div>
-      </div>
-
-      <div class="seats-row">
-        <div class="seat" id="seat-3">
-          <div>يسار (الخصم)</div>
-          <div class="tag" id="tag-3"></div>
-        </div>
-        <div class="seat" id="seat-2">
-          <div>خويك (فريقك)</div>
-          <div class="tag" id="tag-2"></div>
-        </div>
-        <div class="seat" id="seat-1">
-          <div>يمين (الخصم)</div>
-          <div class="tag" id="tag-1"></div>
+        <div class="badge">
+          <span>الغرفة: <strong id="hRoom">محلي</strong></span>
+          <span>الأكلة: <strong id="hTrick">0/8</strong></span>
         </div>
       </div>
 
-      <div class="center-board">
-        <div class="projects-banner" id="uiProjects"></div>
-        <div class="trick-zone" id="uiTrick"></div>
-        <div class="status-line" id="uiStatus">اضغط «جولة جديدة» للبدء</div>
+      <div class="board">
+        <div class="seat seat-top" id="seat-2">
+          <div id="name-2">خويك</div>
+          <div class="role">فريقنا</div>
+          <div class="hint" id="hint-2"></div>
+        </div>
+        <div class="seat seat-left" id="seat-3">
+          <div id="name-3">يسار</div>
+          <div class="role">الخصم</div>
+          <div class="hint" id="hint-3"></div>
+        </div>
+        <div class="center-ring">
+          <div class="projects-row" id="projRow"></div>
+          <div class="trick-slots" id="trickSlots"></div>
+          <div id="statusText" style="font-size:11px; color:#dce9e2;">اضغط «جولة جديدة» أو «غرفة أونلاين»</div>
+        </div>
+        <div class="seat seat-right" id="seat-1">
+          <div id="name-1">يمين</div>
+          <div class="role">الخصم</div>
+          <div class="hint" id="hint-1"></div>
+        </div>
+        <div class="seat seat-bottom" id="seat-0">
+          <div id="name-0">أنت</div>
+          <div class="role">فريقنا</div>
+          <div class="hint" id="hint-0"></div>
+        </div>
       </div>
 
-      <div>
-        <div class="seat active" id="seat-0" style="margin-bottom:4px; padding:3px 8px;">
-          <span>أنت (فريقك)</span> — <span class="tag" id="tag-0" style="display:inline;"></span>
+      <div class="bid-dock" id="bidDock">
+        <div class="bid-head">
+          <span>المزايدة — دور: <strong id="bidTurnName" style="color:var(--gold);">أنت</strong></span>
+          <span id="bidFloorWrap"></span>
         </div>
-        <div class="hand-wrap" id="uiHand"></div>
+        <div class="bid-actions" id="bidActions"></div>
       </div>
 
-      <div class="overlay" id="bidOverlay">
-        <div class="bid-box">
-          <h3>المزايدة</h3>
-          <div id="bidFloorCard" style="font-size:13px; color:var(--muted);"></div>
-          <div class="bid-grid" id="bidButtons"></div>
-        </div>
-      </div>
-    </main>
+      <div class="hand" id="handWrap"></div>
+    </section>
 
     <aside class="rail">
-      <h2>
-        <span>بلوت خالد</span>
-        <span style="font-size:11px; color:var(--muted);">blt_</span>
-      </h2>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--gold); font-size:13px;">بلوت خالد</strong>
+        <span style="font-size:10px; color:var(--muted);">blt_</span>
+      </div>
 
       <div class="score-card">
-        <div class="score-row"><span>فريقنا (أنت + خويك)</span><strong id="scoreUs">0</strong></div>
-        <div class="score-row"><span>الخصم</span><strong id="scoreThem">0</strong></div>
+        <div class="score-row"><span>فريقنا</span><strong id="scUs">0</strong></div>
+        <div class="score-row"><span>الخصم</span><strong id="scThem">0</strong></div>
         <div class="score-row"><span>الهدف</span><strong>152</strong></div>
       </div>
 
-      <button class="gold" onclick="startNewRound()">جولة جديدة</button>
-      <button onclick="openOnlineModal()">غرفة أونلاين (blt_)</button>
-      <button onclick="toggleSound()" id="btnSound">الصوت: تشغيل</button>
-      <button onclick="showRulesSummary()">ملخص القواعد</button>
+      <button class="gold" onclick="startRound()">جولة جديدة</button>
+      <button onclick="openOnline()">غرفة أونلاين (blt_)</button>
+      <button onclick="toggleBotsFill()" id="btnBots">المقاعد الفاضية: بوت ذكي</button>
+      <button onclick="showRules()">ملخص القواعد</button>
 
-      <div class="log" id="uiLog"></div>
+      <div class="log" id="logBox"></div>
     </aside>
   </div>
 
   <div class="modal" id="onlineModal">
-    <div class="modal-card">
-      <h3 style="margin:0; color:var(--gold);">إعداد الغرفة الأونلاين (معزول blt_)</h3>
-      <label style="font-size:12px;">Supabase URL</label>
-      <input id="sbUrl" placeholder="https://xxxx.supabase.co" />
-      <label style="font-size:12px;">Supabase Anon Key</label>
-      <input id="sbKey" placeholder="eyJ..." />
-      <label style="font-size:12px;">كود الغرفة</label>
-      <input id="roomCode" placeholder="BLT101" />
-      <div style="display:flex; gap:8px;">
-        <button class="gold" style="flex:1;" onclick="saveOnlineConfig()">حفظ وربط</button>
-        <button style="flex:1;" onclick="closeOnlineModal()">إغلاق</button>
+    <div class="modal-box">
+      <strong style="color:var(--gold); font-size:14px;">غرفة أونلاين حقيقية (معزولة blt_)</strong>
+      <label>اسمك</label>
+      <input id="inName" placeholder="خالد" />
+      <label>كود الغرفة (شاركه مع اللي معك)</label>
+      <input id="inRoom" placeholder="BLT-77" />
+      <label>Supabase URL (مشروعك)</label>
+      <input id="inUrl" placeholder="https://xxxx.supabase.co" />
+      <label>Supabase Anon Key</label>
+      <input id="inKey" placeholder="eyJ..." />
+      <div style="display:flex; gap:6px; margin-top:4px;">
+        <button class="gold" style="flex:1;" onclick="joinOnlineRoom()">دخول / إنشاء غرفة</button>
+        <button style="flex:1;" onclick="closeOnline()">إغلاق</button>
       </div>
-      <div style="font-size:11px; color:var(--muted);">
-        ملاحظة: يعتمد بالكامل على جداول <code>blt_rooms</code> و<code>blt_players</code> و<code>blt_private_cards</code> و<code>blt_tricks</code> دون لمس <code>mdk_</code>.
-      </div>
+      <div id="onlineStatus" style="font-size:11px; color:var(--muted);"></div>
     </div>
   </div>
 
   <script>
-    const SUITS = [
-      { id: 'S', sym: '♠', name: 'سبّت', red: false },
-      { id: 'H', sym: '♥', name: 'هاص', red: true },
-      { id: 'D', sym: '♦', name: 'ديمن', red: true },
-      { id: 'C', sym: '♣', name: 'شيريا', red: false }
-    ];
+    const SUITS = {
+      S: { sym: '♠', name: 'سبّت', red: false },
+      H: { sym: '♥', name: 'هاص', red: true },
+      D: { sym: '♦', name: 'ديمن', red: true },
+      C: { sym: '♣', name: 'شيريا', red: false }
+    };
     const RANKS = ['7','8','9','10','J','Q','K','A'];
-    const SUN_ORDER = ['7','8','9','J','Q','K','10','A'];
-    const HOKUM_ORDER = ['7','8','Q','K','10','A','9','J'];
+    const SUN_RANK = ['7','8','9','J','Q','K','10','A'];
+    const HOK_RANK = ['7','8','Q','K','10','A','9','J'];
     const SUN_PTS = { '7':0,'8':0,'9':0,'J':2,'Q':3,'K':4,'10':10,'A':11 };
-    const HOKUM_PTS = { '7':0,'8':0,'Q':3,'K':4,'10':10,'A':11,'9':14,'J':20 };
+    const HOK_PTS = { '7':0,'8':0,'Q':3,'K':4,'10':10,'A':11,'9':14,'J':20 };
 
-    const state = {
-      scores: [0, 0], // [us, them]
+    const G = {
+      scores: [0, 0],
       round: 0,
-      mode: null, // 'SUN' | 'HOKUM'
-      trump: null,
-      buyer: 0,
-      mult: 'NORMAL', // 'NORMAL' | 'DOUBLE' | 'THREE' | 'FOUR'
-      doublerTeam: null,
       dealer: 3,
       turn: 0,
+      phase: 'IDLE', // IDLE | BID | PLAY
+      mode: null, // SUN | HOKUM
+      trump: null,
+      buyer: 0,
+      mult: 'NORMAL',
+      doublerTeam: null,
+      floorCard: null,
+      hands: [[], [], [], []],
+      fullHands: [[], [], [], []],
+      trick: [], // { seat, card }
       leadSuit: null,
       trickNum: 0,
-      trickCards: [], // { seat, card }
-      captured: [0, 0], // leaf counts (approx)
-      hands: [[], [], [], []],
-      floorCard: null,
-      projectsShown: [],
-      projectsOwnerTeam: null,
-      tenfeer: { 0: null, 1: null, 2: null, 3: null }, // suit id avoided/signaled
-      playedHistory: [],
-      bidPhase: false,
-      bidStep: 0,
-      sound: true
+      captured: [0, 0],
+      projects: [],
+      tenfeer: [null, null, null, null],
+      passCount: 0,
+      fillEmptyWithBots: true,
+      online: { active: false, url: '', key: '', room: '', mySeat: 0, pollTimer: null, names: ['أنت','يمين','خويك','يسار'] }
     };
 
     function log(msg) {
-      const el = document.getElementById('uiLog');
-      const div = document.createElement('div');
-      div.textContent = '• ' + msg;
-      el.prepend(div);
+      const box = document.getElementById('logBox');
+      const d = document.createElement('div');
+      d.textContent = '• ' + msg;
+      box.prepend(d);
     }
 
-    function beep(freq = 520, dur = 0.06) {
-      if (!state.sound) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.frequency.value = freq;
-        g.gain.value = 0.05;
-        o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime + dur);
-      } catch {}
+    function cardHTML(card, extraClass = '') {
+      const s = SUITS[card.suit];
+      return `
+        <div class="bcard ${s.red ? 'red' : ''} ${extraClass}">
+          <div class="corner"><span>${card.rank}</span><span>${s.sym}</span></div>
+          <div class="pip">${s.sym}</div>
+          <div class="corner bot"><span>${card.rank}</span><span>${s.sym}</span></div>
+        </div>
+      `;
     }
 
-    function toggleSound() {
-      state.sound = !state.sound;
-      document.getElementById('btnSound').textContent = 'الصوت: ' + (state.sound ? 'تشغيل' : 'إيقاف');
+    function sortHand(hand) {
+      const orderSuit = ['S','H','D','C'];
+      return [...hand].sort((a,b) =>
+        orderSuit.indexOf(a.suit) - orderSuit.indexOf(b.suit) ||
+        RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank)
+      );
     }
 
-    function makeDeck() {
-      const deck = [];
-      for (const s of SUITS) {
-        for (const r of RANKS) deck.push({ suit: s.id, rank: r, id: r + s.id });
+    function deck32() {
+      const d = [];
+      for (const suit of Object.keys(SUITS)) {
+        for (const rank of RANKS) d.push({ suit, rank, id: rank + suit });
       }
-      for (let i = deck.length - 1; i > 0; i--) {
+      for (let i = d.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+        [d[i], d[j]] = [d[j], d[i]];
       }
-      return deck;
+      return d;
     }
 
-    function startNewRound() {
-      state.round++;
-      state.dealer = (state.dealer + 1) % 4;
-      state.mode = null;
-      state.trump = null;
-      state.mult = 'NORMAL';
-      state.doublerTeam = null;
-      state.leadSuit = null;
-      state.trickNum = 0;
-      state.trickCards = [];
-      state.captured = [0, 0];
-      state.projectsShown = [];
-      state.projectsOwnerTeam = null;
-      state.tenfeer = { 0: null, 1: null, 2: null, 3: null };
-      state.playedHistory = [];
+    function startRound() {
+      G.round++;
+      G.dealer = (G.dealer + 1) % 4;
+      G.turn = (G.dealer + 1) % 4;
+      G.phase = 'BID';
+      G.mode = null;
+      G.trump = null;
+      G.mult = 'NORMAL';
+      G.doublerTeam = null;
+      G.trick = [];
+      G.leadSuit = null;
+      G.trickNum = 0;
+      G.captured = [0, 0];
+      G.projects = [];
+      G.tenfeer = [null, null, null, null];
+      G.passCount = 0;
 
-      const deck = makeDeck();
-      state.hands = [
-        deck.slice(0, 8),
-        deck.slice(8, 16),
-        deck.slice(16, 24),
-        deck.slice(24, 32)
-      ];
-      state.floorCard = state.hands[0][0];
-      state.bidPhase = true;
-      state.bidStep = 0;
-      state.turn = (state.dealer + 1) % 4;
+      const d = deck32();
+      G.fullHands = [sortHand(d.slice(0,8)), sortHand(d.slice(8,16)), sortHand(d.slice(16,24)), sortHand(d.slice(24,32))];
+      // Deal 5 cards first for bidding; remaining 3 after purchase
+      G.hands = G.fullHands.map(h => h.slice(0,5));
+      G.floorCard = G.hands[0][0];
 
-      log(`بدأت الجولة ${state.round} — المزايدة...`);
+      log(`جولة ${G.round}: توزيع 5 ورقات للمزايدة`);
       render();
-      openBidStep();
+      stepBid();
+      syncOnlineState();
     }
 
-    function openBidStep() {
-      const overlay = document.getElementById('bidOverlay');
-      const btns = document.getElementById('bidButtons');
-      const s = SUITS.find(x => x.id === state.floorCard.suit);
-      document.getElementById('bidFloorCard').textContent =
-        `الورقة المكشوفة: ${state.floorCard.rank}${s.sym} (${s.name}) — دور ${seatName(state.turn)}`;
+    function stepBid() {
+      const dock = document.getElementById('bidDock');
+      if (G.phase !== 'BID') { dock.classList.remove('show'); return; }
 
-      if (state.turn !== 0) {
-        overlay.classList.remove('show');
-        setTimeout(botBid, 450);
+      const isHumanSeat = G.online.active ? (G.turn === G.online.mySeat) : (G.turn === 0);
+      document.getElementById('bidTurnName').textContent = G.online.names[G.turn] || `مقعد ${G.turn+1}`;
+      document.getElementById('bidFloorWrap').innerHTML = cardHTML(G.floorCard, 'mini');
+
+      if (!isHumanSeat) {
+        dock.classList.remove('show');
+        if (G.fillEmptyWithBots) setTimeout(botBid, 450);
         return;
       }
 
-      overlay.classList.add('show');
-      btns.innerHTML = '';
-      const addBtn = (label, fn) => {
+      const actions = document.getElementById('bidActions');
+      actions.innerHTML = '';
+      const add = (label, fn, gold = false) => {
         const b = document.createElement('button');
         b.textContent = label;
-        b.className = label.includes('صن') || label.includes('حكم') ? 'gold' : '';
+        if (gold) b.className = 'gold';
         b.onclick = fn;
-        btns.appendChild(b);
+        actions.appendChild(b);
       };
 
-      addBtn('باس', () => handleBid('PASS'));
-      if (!state.mode) {
-        addBtn('حكم', () => handleBid('HOKUM'));
-        addBtn('صن', () => handleBid('SUN'));
+      add('باس', () => doBid('PASS'));
+      if (!G.mode) {
+        add('حكم', () => doBid('HOKUM'), true);
+        add('صن', () => doBid('SUN'), true);
       } else {
-        const team = 0;
-        const buyerTeam = state.buyer % 2;
-        if (team !== buyerTeam && state.mult === 'NORMAL') {
-          addBtn('دبل', () => handleBid('DOUBLE'));
-        }
-        if (state.mode === 'HOKUM' && team === buyerTeam && state.mult === 'DOUBLE') {
-          addBtn('ثري (+8)', () => handleBid('THREE'));
-        }
-        if (state.mode === 'HOKUM' && team !== buyerTeam && state.mult === 'THREE') {
-          addBtn('فور (+4)', () => handleBid('FOUR'));
-        }
+        const buyerTeam = G.buyer % 2;
+        if (G.turn % 2 !== buyerTeam && G.mult === 'NORMAL') add('دبل', () => doBid('DOUBLE'));
+        if (G.mode === 'HOKUM' && G.turn % 2 === buyerTeam && G.mult === 'DOUBLE') add('ثري (+8)', () => doBid('THREE'));
+        if (G.mode === 'HOKUM' && G.turn % 2 !== buyerTeam && G.mult === 'THREE') add('فور (+4)', () => doBid('FOUR'));
       }
+      dock.classList.add('show');
     }
 
     function botBid() {
-      const hand = state.hands[state.turn];
-      const hasJack = hand.some(c => c.rank === 'J');
-      const hasAce = hand.some(c => c.rank === 'A');
-      if (!state.mode) {
-        if (state.bidStep >= 2 && (hasJack || hasAce)) {
-          handleBid(hasAce && !hasJack ? 'SUN' : 'HOKUM');
-        } else if (state.bidStep >= 5) {
-          handleBid('HOKUM'); // fallback buyer
+      const h = G.hands[G.turn];
+      const hasJ = h.some(c => c.rank === 'J');
+      const hasA = h.some(c => c.rank === 'A');
+      if (!G.mode) {
+        if (G.passCount >= 3 || (hasJ && G.passCount >= 1)) {
+          doBid(hasA && !hasJ ? 'SUN' : 'HOKUM');
         } else {
-          handleBid('PASS');
+          doBid('PASS');
         }
       } else {
-        handleBid('PASS');
+        doBid('PASS');
       }
     }
 
-    function handleBid(choice) {
-      state.bidStep++;
-      if (choice === 'HOKUM' || choice === 'SUN') {
-        state.mode = choice;
-        state.buyer = state.turn;
-        state.trump = choice === 'HOKUM' ? state.floorCard.suit : null;
-        log(`${seatName(state.turn)} اشترى ${choice === 'HOKUM' ? 'حكم' : 'صن'}`);
+    function doBid(choice) {
+      const who = G.online.names[G.turn] || `مقعد ${G.turn+1}`;
+      if (choice === 'PASS') {
+        G.passCount++;
+        document.getElementById('hint-' + G.turn).textContent = 'باس';
+      } else if (choice === 'HOKUM' || choice === 'SUN') {
+        G.mode = choice;
+        G.buyer = G.turn;
+        G.trump = choice === 'HOKUM' ? G.floorCard.suit : null;
+        log(`${who} اشترى ${choice === 'HOKUM' ? 'حكم' : 'صن'}`);
+        finalizePurchase();
+        return;
       } else if (choice === 'DOUBLE') {
-        state.mult = 'DOUBLE';
-        state.doublerTeam = state.turn % 2;
-        log(`${seatName(state.turn)} دبّل!`);
+        G.mult = 'DOUBLE'; G.doublerTeam = G.turn % 2;
+        log(`${who} دبّل`);
+        finalizePurchase();
+        return;
       } else if (choice === 'THREE') {
-        state.mult = 'THREE';
-        log(`${seatName(state.turn)} قال ثري (+8)`);
+        G.mult = 'THREE'; log(`${who} ثري (+8)`);
+        finalizePurchase();
+        return;
       } else if (choice === 'FOUR') {
-        state.mult = 'FOUR';
-        log(`${seatName(state.turn)} قال فور (+4)`);
-      }
-
-      if (state.mode && state.bidStep >= 4) {
-        finishBidding();
+        G.mult = 'FOUR'; log(`${who} فور (+4)`);
+        finalizePurchase();
         return;
       }
-      state.turn = (state.turn + 1) % 4;
+
+      if (G.passCount >= 4 && !G.mode) {
+        G.mode = 'HOKUM'; G.buyer = (G.dealer + 1) % 4; G.trump = G.floorCard.suit;
+        log('الكل باس — إجبار حكم');
+        finalizePurchase();
+        return;
+      }
+      G.turn = (G.turn + 1) % 4;
       render();
-      openBidStep();
+      stepBid();
+      syncOnlineState();
     }
 
-    function finishBidding() {
-      state.bidPhase = false;
-      document.getElementById('bidOverlay').classList.remove('show');
-      state.turn = (state.dealer + 1) % 4;
-      detectFirstTrickProjects();
-      log(`بدأ اللعب (${state.mode === 'HOKUM' ? 'حكم' : 'صن'}) — المشاريع مفروشة في اللفة الأولى`);
+    function finalizePurchase() {
+      // Complete remaining 3 cards (total 8)
+      G.hands = G.fullHands.map(h => sortHand(h));
+      G.phase = 'PLAY';
+      G.turn = (G.dealer + 1) % 4;
+      document.getElementById('bidDock').classList.remove('show');
+
+      // First trick projects display (disappear after trick 1)
+      const mySeat = G.online.active ? G.online.mySeat : 0;
+      const counts = {};
+      for (const c of G.hands[mySeat]) counts[c.suit] = (counts[c.suit] || 0) + 1;
+      G.projects = Object.values(counts).some(v => v >= 5) ? ['خمسين'] : Object.values(counts).some(v => v >= 4) ? ['سرا'] : [];
+
       render();
-      maybeBotPlay();
+      stepPlay();
+      syncOnlineState();
     }
 
-    function detectFirstTrickProjects() {
-      // Simplified detection for display on first trick; disappears after trick 1
-      const bySuit = {};
-      for (const c of state.hands[0]) {
-        bySuit[c.suit] = (bySuit[c.suit] || 0) + 1;
-      }
-      const found = [];
-      for (const k in bySuit) {
-        if (bySuit[k] >= 4) found.push('سرا');
-        if (bySuit[k] >= 5) found.push('خمسين');
-      }
-      state.projectsShown = found.slice(0, 2);
-      state.projectsOwnerTeam = found.length ? 0 : null;
+    function legalCards(seat) {
+      const h = G.hands[seat];
+      if (!G.leadSuit) return h;
+      const same = h.filter(c => c.suit === G.leadSuit);
+      return same.length ? same : h;
     }
 
-    function legalCardsFor(seat) {
-      const hand = state.hands[seat];
-      if (!state.leadSuit) return hand;
-      const matching = hand.filter(c => c.suit === state.leadSuit);
-      return matching.length ? matching : hand; // strict suit lock
-    }
-
-    function cardStrength(card) {
-      if (state.mode === 'HOKUM') {
-        const base = HOKUM_ORDER.indexOf(card.rank);
-        if (card.suit === state.trump) return 100 + base;
-        if (card.suit === state.leadSuit) return 50 + base;
-        return base;
-      } else {
-        if (card.suit !== state.leadSuit) return -1;
-        return SUN_ORDER.indexOf(card.rank);
+    function strength(card) {
+      if (G.mode === 'HOKUM') {
+        const idx = HOK_RANK.indexOf(card.rank);
+        if (card.suit === G.trump) return 200 + idx;
+        if (card.suit === G.leadSuit) return 100 + idx;
+        return idx;
       }
+      if (card.suit !== G.leadSuit) return -1;
+      return SUN_RANK.indexOf(card.rank);
     }
 
     function playCard(seat, cardId) {
-      if (state.bidPhase || state.turn !== seat) return;
-      const legal = legalCardsFor(seat);
+      if (G.phase !== 'PLAY' || G.turn !== seat) return;
+      const legal = legalCards(seat);
       if (!legal.some(c => c.id === cardId)) return;
 
-      const idx = state.hands[seat].findIndex(c => c.id === cardId);
-      const [card] = state.hands[seat].splice(idx, 1);
+      const idx = G.hands[seat].findIndex(c => c.id === cardId);
+      const [card] = G.hands[seat].splice(idx, 1);
+      if (!G.leadSuit) G.leadSuit = card.suit;
 
-      if (!state.leadSuit) state.leadSuit = card.suit;
-
-      // Tenfeer signal: discarding off-suit when partner is winning or early
-      if (card.suit !== state.leadSuit && card.suit !== state.trump) {
-        state.tenfeer[seat] = card.suit;
-        document.getElementById('tag-' + seat).textContent = 'تنفير ' + suitName(card.suit);
+      // Tenfeer signal on off-suit discard
+      if (card.suit !== G.leadSuit && card.suit !== G.trump) {
+        G.tenfeer[seat] = card.suit;
+        document.getElementById('hint-' + seat).textContent = 'تنفير ' + SUITS[card.suit].name;
       }
 
-      state.trickCards.push({ seat, card });
-      state.playedHistory.push(card);
-      beep(state.mode === 'HOKUM' ? 620 : 480);
-
-      if (state.trickCards.length === 4) {
+      G.trick.push({ seat, card });
+      if (G.trick.length === 4) {
         render();
         setTimeout(resolveTrick, 650);
         return;
       }
-      state.turn = (state.turn + 1) % 4;
+      G.turn = (G.turn + 1) % 4;
       render();
-      maybeBotPlay();
+      stepPlay();
+      syncOnlineState();
     }
 
-    function maybeBotPlay() {
-      if (state.bidPhase || state.turn === 0) return;
-      setTimeout(() => {
-        const seat = state.turn;
-        const legal = legalCardsFor(seat);
-        const partnerSeat = (seat + 2) % 4;
-        const partnerTenfeer = state.tenfeer[partnerSeat];
+    function stepPlay() {
+      if (G.phase !== 'PLAY') return;
+      const isHumanSeat = G.online.active ? (G.turn === G.online.mySeat) : (G.turn === 0);
+      if (isHumanSeat || !G.fillEmptyWithBots) return;
 
-        // Smart Tenfeer-aware selection:
-        // If leading, avoid partner's tenfeer suit if another suit exists
+      setTimeout(() => {
+        const seat = G.turn;
+        const legal = legalCards(seat);
+        const partnerTenfeer = G.tenfeer[(seat + 2) % 4];
         let chosen = legal[0];
-        if (!state.leadSuit && partnerTenfeer) {
-          const nonTenfeer = legal.filter(c => c.suit !== partnerTenfeer);
-          if (nonTenfeer.length) chosen = nonTenfeer[0];
+        if (!G.leadSuit && partnerTenfeer) {
+          const alt = legal.filter(c => c.suit !== partnerTenfeer);
+          if (alt.length) chosen = alt[0];
         } else {
-          // Pick strongest if winning, otherwise lowest
-          chosen = [...legal].sort((a, b) => cardStrength(b) - cardStrength(a))[0];
+          chosen = [...legal].sort((a,b) => strength(b) - strength(a))[0];
         }
         playCard(seat, chosen.id);
       }, 420);
     }
 
     function resolveTrick() {
-      let winner = state.trickCards[0];
-      for (const item of state.trickCards) {
-        if (cardStrength(item.card) > cardStrength(winner.card)) winner = item;
-      }
-      const winTeam = winner.seat % 2;
+      let win = G.trick[0];
+      for (const item of G.trick) if (strength(item.card) > strength(win.card)) win = item;
+      const winTeam = win.seat % 2;
 
+      const map = G.mode === 'HOKUM' ? HOK_PTS : SUN_PTS;
       let pts = 0;
-      const tableMap = state.mode === 'HOKUM' ? HOKUM_PTS : SUN_PTS;
-      for (const item of state.trickCards) {
-        pts += tableMap[item.card.rank] || 0;
-        if (state.trickNum === 7 && item.seat === winner.seat) pts += 10; // last trick bonus
-      }
-      state.captured[winTeam] += pts;
-      state.trickNum++;
+      for (const item of G.trick) pts += map[item.card.rank] || 0;
+      if (G.trickNum === 7) pts += 10;
+      G.captured[winTeam] += pts;
+      G.trickNum++;
 
-      // Projects disappear after first trick
-      if (state.trickNum === 1) state.projectsShown = [];
+      if (G.trickNum === 1) G.projects = [];
+      log(`أكلة ${G.trickNum} لفريق ${winTeam === 0 ? 'أنت وخويك' : 'الخصم'} (+${pts})`);
 
-      log(`الأكلة ${state.trickNum} لفريق ${winTeam === 0 ? 'أنت وخويك' : 'الخصم'} (+${pts})`);
-      state.trickCards = [];
-      state.leadSuit = null;
-      state.turn = winner.seat;
+      G.trick = [];
+      G.leadSuit = null;
+      G.turn = win.seat;
 
-      if (state.trickNum >= 8) {
-        finishRound();
-        return;
-      }
+      if (G.trickNum >= 8) { scoreRound(); return; }
       render();
-      maybeBotPlay();
+      stepPlay();
+      syncOnlineState();
     }
 
-    function finishRound() {
-      const buyerTeam = state.buyer % 2;
+    function scoreRound() {
+      const buyerTeam = G.buyer % 2;
       const oppTeam = 1 - buyerTeam;
-      const isKapoot = state.captured[buyerTeam] === 0 || state.captured[oppTeam] === 0;
-
-      let addUs = 0, addThem = 0;
+      const isKapoot = G.captured[buyerTeam] === 0 || G.captured[oppTeam] === 0;
+      let add = [0, 0];
 
       if (isKapoot) {
-        // Fixed Kapoot without doubling: 25 Hokum, 44 Sun
-        const kapootPts = state.mode === 'HOKUM' ? 25 : 44;
-        const winnerTeam = state.captured[0] > 0 ? 0 : 1;
-        if (winnerTeam === 0) addUs = kapootPts; else addThem = kapootPts;
-        log(`كابوت ثابت (${kapootPts}) بدون دبل!`);
-      } else if (state.mode === 'HOKUM') {
-        // Count opponent first, Hokum leaf base 16 (5 does not round up)
+        const k = G.mode === 'HOKUM' ? 25 : 44;
+        add[G.captured[0] > 0 ? 0 : 1] = k;
+        log(`كابوت ثابت (${k}) بدون دبل`);
+      } else if (G.mode === 'HOKUM') {
         const base = 16;
-        const oppLeaf = Math.min(base, Math.floor(state.captured[oppTeam] / 10));
-        const buyerLeaf = base - oppLeaf;
-        let bScore = buyerLeaf, oScore = oppLeaf;
-
-        // Multiplier rules: Double x2, Three +8, Four +4
-        if (state.mult === 'DOUBLE') { bScore *= 2; oScore *= 2; }
-        if (state.mult === 'THREE') { bScore = bScore * 2 + 8; }
-        if (state.mult === 'FOUR') { oScore = oScore * 2 + 8 + 4; }
-
-        // Tie in Hokum double favors buyer -> doubler loses
-        if (state.mult === 'DOUBLE' && bScore === oScore) {
-          if (state.doublerTeam === buyerTeam) { oScore += 16; bScore = 0; }
-          else { bScore += 16; oScore = 0; }
+        const oppLeaf = Math.min(base, Math.floor(G.captured[oppTeam] / 10));
+        let b = base - oppLeaf, o = oppLeaf;
+        if (G.mult === 'DOUBLE') { b *= 2; o *= 2; }
+        if (G.mult === 'THREE') { b = b * 2 + 8; }
+        if (G.mult === 'FOUR') { o = o * 2 + 8 + 4; }
+        if (G.mult === 'DOUBLE' && b === o) {
+          if (G.doublerTeam === buyerTeam) { o += 16; b = 0; } else { b += 16; o = 0; }
         }
-        if (buyerTeam === 0) { addUs = bScore; addThem = oScore; }
-        else { addUs = oScore; addThem = bScore; }
+        add[buyerTeam] = b; add[oppTeam] = o;
       } else {
-        // SUN: 65/65 = 13/13 tie, buyer needs 66+
-        let u = Math.round(state.captured[0] / 5);
-        let t = Math.round(state.captured[1] / 5);
-        if (state.mult === 'DOUBLE') { u *= 2; t *= 2; }
-        addUs = u; addThem = t;
+        let u = Math.round(G.captured[0] / 5);
+        let t = Math.round(G.captured[1] / 5);
+        if (G.mult === 'DOUBLE') { u *= 2; t *= 2; }
+        add = [u, t];
       }
 
-      state.scores[0] += addUs;
-      state.scores[1] += addThem;
-      log(`نهاية الجولة: لنا +${addUs} / للخصم +${addThem}`);
+      G.scores[0] += add[0]; G.scores[1] += add[1];
+      G.phase = 'IDLE';
+      log(`نهاية الجولة: لنا +${add[0]} / للخصم +${add[1]}`);
       render();
-    }
-
-    function seatName(s) {
-      return ['أنت', 'يمين', 'خويك', 'يسار'][s];
-    }
-    function suitName(id) {
-      return (SUITS.find(s => s.id === id) || {}).name || '';
+      syncOnlineState();
     }
 
     function render() {
-      document.getElementById('uiMode').textContent =
-        state.mode === 'HOKUM' ? 'حكم' : state.mode === 'SUN' ? 'صن' : 'مزايدة';
-      document.getElementById('uiTrump').textContent = state.trump ? suitName(state.trump) : '-';
-      const multMap = { NORMAL:'عادي', DOUBLE:'دبل', THREE:'ثري (+8)', FOUR:'فور (+4)' };
-      document.getElementById('uiMult').textContent = multMap[state.mult] || 'عادي';
-      document.getElementById('uiBuyer').textContent = state.mode ? seatName(state.buyer) : '-';
-      document.getElementById('uiTrickNum').textContent = `${state.trickNum}/8`;
-      document.getElementById('scoreUs').textContent = state.scores[0];
-      document.getElementById('scoreThem').textContent = state.scores[1];
+      document.getElementById('hMode').textContent = G.mode === 'HOKUM' ? 'حكم' : G.mode === 'SUN' ? 'صن' : 'مزايدة';
+      document.getElementById('hTrump').textContent = G.trump ? SUITS[G.trump].name : '-';
+      const mMap = { NORMAL:'عادي', DOUBLE:'دبل', THREE:'ثري (+8)', FOUR:'فور (+4)' };
+      document.getElementById('hMult').textContent = mMap[G.mult] || 'عادي';
+      document.getElementById('hBuyer').textContent = G.mode ? (G.online.names[G.buyer] || `مقعد ${G.buyer+1}`) : '-';
+      document.getElementById('hRoom').textContent = G.online.active ? G.online.room : 'محلي';
+      document.getElementById('hTrick').textContent = `${G.trickNum}/8`;
+      document.getElementById('scUs').textContent = G.scores[0];
+      document.getElementById('scThem').textContent = G.scores[1];
 
       for (let i = 0; i < 4; i++) {
-        document.getElementById('seat-' + i).classList.toggle('active', state.turn === i && !state.bidPhase);
+        document.getElementById('seat-' + i).classList.toggle('turn', G.phase !== 'IDLE' && G.turn === i);
+        document.getElementById('name-' + i).textContent = G.online.names[i] || ['أنت','يمين','خويك','يسار'][i];
       }
 
-      const projEl = document.getElementById('uiProjects');
-      projEl.innerHTML = '';
-      for (const p of state.projectsShown) {
-        const span = document.createElement('span');
-        span.className = 'proj-chip';
-        span.textContent = p;
-        projEl.appendChild(span);
-      }
+      const pr = document.getElementById('projRow');
+      pr.innerHTML = G.projects.map(p => `<span class="proj-pill">${p}</span>`).join('');
 
-      const trickEl = document.getElementById('uiTrick');
-      trickEl.innerHTML = '';
-      for (const item of state.trickCards) {
-        const s = SUITS.find(x => x.id === item.card.suit);
-        const div = document.createElement('div');
-        div.className = 'played-card' + (s.red ? ' red' : '');
-        div.innerHTML = `<span>${item.card.rank}${s.sym}</span><span class="who">${seatName(item.seat)}</span>`;
-        trickEl.appendChild(div);
-      }
+      const ts = document.getElementById('trickSlots');
+      ts.innerHTML = G.trick.map(x => `
+        <div class="slot-wrap">
+          ${cardHTML(x.card, 'mini')}
+          <span>${G.online.names[x.seat] || ''}</span>
+        </div>
+      `).join('');
 
-      document.getElementById('uiStatus').textContent =
-        state.bidPhase ? 'جاري المزايدة...' : `الدور على: ${seatName(state.turn)}`;
+      document.getElementById('statusText').textContent =
+        G.phase === 'IDLE' ? 'جاهز لجولة جديدة' : `الدور على: ${G.online.names[G.turn] || ''}`;
 
-      const handEl = document.getElementById('uiHand');
-      handEl.innerHTML = '';
-      const legalIds = new Set(legalCardsFor(0).map(c => c.id));
-      for (const c of state.hands[0]) {
-        const s = SUITS.find(x => x.id === c.suit);
-        const locked = state.bidPhase || state.turn !== 0 || !legalIds.has(c.id);
-        const div = document.createElement('div');
-        div.className = 'card' + (s.red ? ' red' : '') + (locked ? ' locked' : '');
-        div.innerHTML = `<span>${c.rank}</span><span class="mid">${s.sym}</span><span>${s.sym}</span>`;
-        if (!locked) div.onclick = () => playCard(0, c.id);
-        handEl.appendChild(div);
+      const mySeat = G.online.active ? G.online.mySeat : 0;
+      const legalIds = new Set(legalCards(mySeat).map(c => c.id));
+      const hw = document.getElementById('handWrap');
+      hw.innerHTML = '';
+      for (const c of G.hands[mySeat]) {
+        const canPlay = G.phase === 'PLAY' && G.turn === mySeat && legalIds.has(c.id);
+        const tmp = document.createElement('div');
+        tmp.innerHTML = cardHTML(c, canPlay ? 'playable' : 'disabled');
+        const el = tmp.firstElementChild;
+        if (canPlay) el.onclick = () => playCard(mySeat, c.id);
+        hw.appendChild(el);
       }
     }
 
-    function openOnlineModal() {
-      document.getElementById('sbUrl').value = localStorage.getItem('blt_sb_url') || '';
-      document.getElementById('sbKey').value = localStorage.getItem('blt_sb_key') || '';
-      document.getElementById('roomCode').value = localStorage.getItem('blt_room_code') || 'BLT101';
+    // Isolated blt_ Supabase REST sync (optional)
+    async function joinOnlineRoom() {
+      const name = (document.getElementById('inName').value || 'خالد').trim();
+      const room = (document.getElementById('inRoom').value || 'BLT-77').trim().toUpperCase();
+      const url = document.getElementById('inUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('inKey').value.trim();
+      const status = document.getElementById('onlineStatus');
+
+      if (!url || !key) {
+        status.textContent = 'أدخل رابط ومفتاح Supabase أولاً، أو استخدم الوضع المحلي بالبوتات.';
+        return;
+      }
+
+      G.online = { ...G.online, active: true, name, room, url, key, mySeat: 0 };
+      localStorage.setItem('blt_cfg', JSON.stringify({ name, room, url, key }));
+
+      try {
+        await fetch(`${url}/rest/v1/blt_rooms`, {
+          method: 'POST',
+          headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify({ room_code: room, state_json: JSON.stringify({ scores: G.scores, phase: G.phase, mode: G.mode, turn: G.turn, trick: G.trick, trickNum: G.trickNum }) })
+        });
+        await fetch(`${url}/rest/v1/blt_players`, {
+          method: 'POST',
+          headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify({ room_code: room, seat: 0, player_name: name, is_bot: false })
+        });
+        status.textContent = `تم الربط بالغرفة ${room} (blt_)`;
+        clearInterval(G.online.pollTimer);
+        G.online.pollTimer = setInterval(pollOnlineState, 2500);
+        closeOnline();
+        render();
+      } catch (e) {
+        status.textContent = 'تعذر الاتصال بـ blt_ — تأكد من تنفيذ SQL أولاً.';
+      }
+    }
+
+    async function syncOnlineState() {
+      if (!G.online.active) return;
+      try {
+        await fetch(`${G.online.url}/rest/v1/blt_rooms?room_code=eq.${encodeURIComponent(G.online.room)}`, {
+          method: 'PATCH',
+          headers: { apikey: G.online.key, Authorization: `Bearer ${G.online.key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ state_json: JSON.stringify({ scores: G.scores, phase: G.phase, mode: G.mode, trump: G.trump, buyer: G.buyer, mult: G.mult, turn: G.turn, trick: G.trick, trickNum: G.trickNum, projects: G.projects }) })
+        });
+      } catch {}
+    }
+
+    async function pollOnlineState() {
+      if (!G.online.active) return;
+      try {
+        const res = await fetch(`${G.online.url}/rest/v1/blt_rooms?room_code=eq.${encodeURIComponent(G.online.room)}&select=state_json`, {
+          headers: { apikey: G.online.key, Authorization: `Bearer ${G.online.key}` }
+        });
+        const rows = await res.json();
+        if (rows?.[0]?.state_json) {
+          const s = JSON.parse(rows[0].state_json);
+          Object.assign(G, s);
+          render();
+        }
+      } catch {}
+    }
+
+    function openOnline() {
+      const saved = JSON.parse(localStorage.getItem('blt_cfg') || '{}');
+      if (saved.name) document.getElementById('inName').value = saved.name;
+      if (saved.room) document.getElementById('inRoom').value = saved.room;
+      if (saved.url) document.getElementById('inUrl').value = saved.url;
+      if (saved.key) document.getElementById('inKey').value = saved.key;
       document.getElementById('onlineModal').classList.add('show');
     }
-    function closeOnlineModal() {
-      document.getElementById('onlineModal').classList.remove('show');
+    function closeOnline() { document.getElementById('onlineModal').classList.remove('show'); }
+    function toggleBotsFill() {
+      G.fillEmptyWithBots = !G.fillEmptyWithBots;
+      document.getElementById('btnBots').textContent = 'المقاعد الفاضية: ' + (G.fillEmptyWithBots ? 'بوت ذكي' : 'انتظار بشر');
     }
-    function saveOnlineConfig() {
-      localStorage.setItem('blt_sb_url', document.getElementById('sbUrl').value.trim());
-      localStorage.setItem('blt_sb_key', document.getElementById('sbKey').value.trim());
-      localStorage.setItem('blt_room_code', document.getElementById('roomCode').value.trim() || 'BLT101');
-      log('تم حفظ إعدادات غرفة blt_ محلياً');
-      closeOnlineModal();
-    }
-    function showRulesSummary() {
-      alert(
-        'قواعد بلوت خالد:\n' +
-        '• بدون زر قيد + التزام تلقائي بالنوع\n' +
-        '• العد للخصم أولاً (حكم 16 بدون جبر 5، صن 65/65 = 13/13)\n' +
-        '• تعادل 81/81 في الدبل: المدبّل خسران\n' +
-        '• حكم: دبل، ثري (+8)، فور (+4) | صن: دبل فقط\n' +
-        '• الكبوت ثابت بدون دبل: 25 حكم / 44 صن\n' +
-        '• المشاريع: فرش في اللفة الأولى ثم تختفي'
-      );
+    function showRules() {
+      alert('بلوت خالد:\n• توزيع 5 ثم 3 ورقات مع إبقاء يدك ظاهرة وقت المزايدة\n• بدون زر قيد + التزام تلقائي بالنوع\n• العد للخصم أولاً (حكم 16، صن 65/65=13/13)\n• الكبوت ثابت: 25 حكم / 44 صن بدون دبل');
     }
 
     render();
